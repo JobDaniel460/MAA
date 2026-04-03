@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Task Board</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #f5f5f5;
+        }
+
+        header {
+            background: #222;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 20px;
+        }
+
+        .container {
+            padding: 10px;
+        }
+
+        .task {
+            background: white;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 18px;
+        }
+
+        .pending { border-left: 6px solid orange; }
+        .done { border-left: 6px solid green; }
+        .overdue { border-left: 6px solid red; }
+
+        button {
+            padding: 10px 15px;
+            font-size: 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .done-btn { background: green; color: white; }
+
+        .popup {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 2px solid #ccc;
+            padding: 20px;
+            display: none;
+        }
+
+        .user-btn {
+            display: block;
+            width: 100%;
+            margin: 8px 0;
+            background: #007bff;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>🍽️ Task Board</header>
+
+<div class="container" id="taskList"></div>
+
+<div class="popup" id="popup">
+    <h3>Who completed this?</h3>
+    <button class="user-btn" onclick="completeTask('Arun')">Arun</button>
+    <button class="user-btn" onclick="completeTask('Riya')">Riya</button>
+    <button class="user-btn" onclick="completeTask('John')">John</button>
+    <button onclick="closePopup()">Cancel</button>
+</div>
+
+<script>
+    let tasks = [
+        { id: 1, name: "Clean Table 5", assigned: "Arun", status: "pending" },
+        { id: 2, name: "Refill Water", assigned: "Riya", status: "pending" },
+        { id: 3, name: "Take Garbage Out", assigned: "Arun", status: "overdue" }
+    ];
+
+    let currentTaskId = null;
+
+    function renderTasks() {
+        const list = document.getElementById("taskList");
+        list.innerHTML = "";
+
+        tasks.forEach(task => {
+            const div = document.createElement("div");
+            div.className = "task " + task.status;
+
+            let statusText = "";
+            if (task.status === "done") {
+                statusText = "✅ Done by " + task.completedBy;
+            }
+
+            div.innerHTML = `
+                <div>
+                    <b>${task.name}</b><br>
+                    <small>(${task.assigned})</small><br>
+                    <small>${statusText}</small>
+                </div>
+                ${task.status !== "done" ? `<button class="done-btn" onclick="openPopup(${task.id})">Done</button>` : ""}
+            `;
+
+            list.appendChild(div);
+        });
+    }
+
+    function openPopup(id) {
+        currentTaskId = id;
+        document.getElementById("popup").style.display = "block";
+    }
+
+    function closePopup() {
+        document.getElementById("popup").style.display = "none";
+    }
+
+    function completeTask(user) {
+        const task = tasks.find(t => t.id === currentTaskId);
+        task.status = "done";
+        task.completedBy = user;
+
+        closePopup();
+        renderTasks();
+    }
+
+    renderTasks();
+</script>
+
+</body>
+</html>
